@@ -230,16 +230,17 @@ const CATS={food:['Food & dining','#e9781c'],groc:['Groceries','#2a9a55'],shop:[
 const SPENDC=['food','groc','shop','travel','fuel','bills','rent','fun','health','emi','inv','people','xfer','other'];
 const BIZ=/\b(ltd|limited|pvt|private|llp|inc|corp|company|store|stores|mart|enterprises?|traders?|trading|services?|solutions?|technolog\w*|foods?|restaurant|hotel|cafe|medical|medicals|pharma\w*|hospital|clinic|agenc\w*|industries|bank|finance|insurance|retail|shop|bazaar|kirana|general|centre|center|motors|automobiles|petroleum|fuels?|electricals?|electronics|textiles?|garments|jewell\w*|travels?|tours|academy|school|college|institute|society|trust|foundation|india|online|digital|payments?|wallet|merchant|gateway|paytm|razorpay|phonepe|bharatpe|cashfree|billdesk|ccavenue|amazon|google|apple|salary|interest|refund|cashback|charges?|fee|tax)\b/i;
 function personish(name,raw){raw=raw||'';
-  if(/\bp2m\b|\bpos\b|ecom|merchant|@paytmqr|@pty|@rzp|@razorpay|bharatpe/i.test(raw))return false;
+  if(/\bp2m\b|\bpos\b|ecom|merchant|@paytmqr|@pty|@rzp|razorpay|\.rzp|rzp@|paytm-|payu|bharatpe|\/q\d{6,}|\bq\d{6,}@|cashfree|billdesk|pay via/i.test(raw))return false;
   if(/\bp2a\b/i.test(raw))return true;
   if(!name||BIZ.test(name)||/\d/.test(name))return false;
   for(const[r]of RULES)if(r.test(name))return false;
   const w=name.trim().split(/\s+/);
   if(w.length>=2&&w.length<=4&&w.every(x=>/^[a-z.'-]+$/i.test(x)))return true;
+  if(w.length===1&&/^[a-z]{4,}$/i.test(w[0])&&/upi|imps/i.test(raw)&&!/@/.test(raw))return true;
   return w.length===1&&/^[a-z]+$/i.test(w[0])&&/[\w.-]+@(ok\w+|ybl|ibl|axl|apl|upi|paytm|kotak|icici|sbi|hdfcbank|axisbank|yesbank|idfcbank|kbl|fbl|ptyes|ptaxis|pthdfc|ptsbi)\b/i.test(raw)}
-const RULES=[[/cred club|\bcred\b|credit card bill|card bill|cc bill|billdesk.*card|card payment/i,'xfer'],[/bundl technolog|eternal ltd|eternal limited|\bdistrict\b|magicpin|box8|faasos|rebel foods|haldiram|burger|subway|bakery|sweets|hotel|dhaba|canteen|mess\b/i,'food'],[/kiranakart|reliance retail|smart bazaar|more retail|nature.?s basket|spencer|ratnadeep|vegetable|fruits|milk|dairy|country delight/i,'groc'],[/ani technolog|roppen|makemytrip|goibibo|cleartrip|ixigo|yatra|blusmart|namma yatri|\bmetro\b|\bbest\b|ksrtc|msrtc|toll/i,'travel'],[/lenskart|tata cliq|tatacliq|reliance digital|vijay sales|zara|h&m|westside|trends|pantaloons|shoppers stop|bigtree|bookmyshow/i,'shop'],[/pharmeasy|practo|cult\.?fit|cultfit|gym|dental|lab\b|thyrocare|lal path/i,'health'],[/swiggy|zomato|restaurant|cafe|eatclub|domino|pizza|kfc|mcdonald|starbucks|chai|biryani/i,'food'],[/blinkit|zepto|bigbasket|instamart|dmart|grocer|jiomart|kirana/i,'groc'],[/amazon|flipkart|myntra|ajio|nykaa|meesho|croma|decathlon|ikea/i,'shop'],[/uber|ola|rapido|irctc|metro|redbus|indigo|air india|fastag|parking/i,'travel'],[/petrol|fuel|hpcl|iocl|bpcl|indian oil|shell|bharat pet/i,'fuel'],[/netflix|hotstar|jiocinema|jiohotstar|spotify|apple\.com|google play|bookmyshow|bigtree|prime video|youtube|pvr|inox|sonyliv/i,'fun'],[/airtel|jio|vodafone|\bvi\b|electric|bescom|msedcl|tata power|broadband|gas|water bill|recharge|dth/i,'bills'],[/\brent\b|nobroker|landlord/i,'rent'],[/apollo|pharm|hospital|clinic|1mg|netmeds|medplus|diagnostic/i,'health'],[/\bsip\b|mutual|zerodha|groww|kuvera|coin|nps|ppf/i,'inv'],[/\bemi\b|loan/i,'emi'],[/salary|payroll/i,'salary'],[/refund|cashback|reversal/i,'refund'],[/self|own account/i,'xfer']];
-const ALIAS=[[/bundl technolog/i,'Swiggy'],[/zomato (?:ltd|limited|pvt)|eternal (?:ltd|limited)/i,'Zomato'],[/ani technolog/i,'Ola'],[/roppen/i,'Rapido'],[/kiranakart/i,'Zepto'],[/bigtree/i,'BookMyShow'],[/cred club/i,'CRED (card bill)'],[/innovative retail|supermarket grocery supplies/i,'BigBasket'],[/grofers|blink commerce/i,'Blinkit']];
-const niceName=m=>{for(const[r,n]of ALIAS)if(r.test(m))return n;return m.replace(/\s+(pvt|private)?\.?\s*(ltd|limited)\.?$/i,'').trim()};
+const RULES=[[/earlysalary|\bfibe\b|kreditbee|moneyview|money view|\bnavi\b|lazypay|\bsimpl\b|zestmoney|achdr|ach dr|\bnach\b|bajaj fin|groww cr|growwcredi|home credit|tata capital|hdb fin|idfc first ban|\(auto-debit\)/i,'emi'],[/\bslice\b|onecard|digital cred|card bill/i,'xfer'],[/iccl|mfautopay|indian clearing|nse clear|mutual fund|\bgroww\b|upstox|angel one|smallcase/i,'inv'],[/jubilant|\brebel\b|payzomato|domino/i,'food'],[/zeptonow/i,'groc'],[/appleservi|apple me|^apple$|coursera|udemy/i,'fun'],[/goog-payme|google pay|^google i|reward/i,'refund'],[/cred club|\bcred\b|credit card bill|card bill|cc bill|billdesk.*card|card payment/i,'xfer'],[/bundl technolog|eternal ltd|eternal limited|\bdistrict\b|magicpin|box8|faasos|rebel foods|haldiram|burger|subway|bakery|sweets|hotel|dhaba|canteen|mess\b/i,'food'],[/kiranakart|reliance retail|smart bazaar|more retail|nature.?s basket|spencer|ratnadeep|vegetable|fruits|milk|dairy|country delight/i,'groc'],[/ani technolog|roppen|makemytrip|goibibo|cleartrip|ixigo|yatra|blusmart|namma yatri|\bmetro\b|\bbest\b|ksrtc|msrtc|toll/i,'travel'],[/lenskart|tata cliq|tatacliq|reliance digital|vijay sales|zara|h&m|westside|trends|pantaloons|shoppers stop|bigtree|bookmyshow/i,'shop'],[/pharmeasy|practo|cult\.?fit|cultfit|gym|dental|lab\b|thyrocare|lal path/i,'health'],[/swiggy|zomato|restaurant|cafe|eatclub|domino|pizza|kfc|mcdonald|starbucks|chai|biryani/i,'food'],[/blinkit|zepto|bigbasket|instamart|dmart|grocer|jiomart|kirana/i,'groc'],[/amazon|flipkart|myntra|ajio|nykaa|meesho|croma|decathlon|ikea/i,'shop'],[/uber|ola|rapido|irctc|metro|redbus|indigo|air india|fastag|parking/i,'travel'],[/petrol|fuel|hpcl|iocl|bpcl|indian oil|shell|bharat pet/i,'fuel'],[/netflix|hotstar|jiocinema|jiohotstar|spotify|apple\.com|google play|bookmyshow|bigtree|prime video|youtube|pvr|inox|sonyliv/i,'fun'],[/airtel|jio|vodafone|\bvi\b|electric|bescom|msedcl|tata power|broadband|gas|water bill|recharge|dth/i,'bills'],[/\brent\b|nobroker|landlord/i,'rent'],[/apollo|pharm|hospital|clinic|1mg|netmeds|medplus|diagnostic/i,'health'],[/\bsip\b|mutual|zerodha|groww|kuvera|coin|nps|ppf/i,'inv'],[/\bemi\b|loan/i,'emi'],[/salary|payroll/i,'salary'],[/refund|cashback|reversal/i,'refund'],[/self|own account/i,'xfer']];
+const ALIAS=[[/iccl|mfautopay|indian clearing/i,'Mutual fund SIP'],[/nse clear/i,'NSE Clearing'],[/groww cr|growwcredi/i,'Groww Credit'],[/zeptonow/i,'Zepto'],[/jubilant/i,'Jubilant FoodWorks'],[/\brebel\b/i,'Rebel Foods'],[/appleservi|^apple me/i,'Apple'],[/goog-payme|^google i$/i,'Google Pay'],[/earlysalary/i,'EarlySalary'],[/digital cred/i,'HDFC credit card bill'],[/idfc first ban/i,'IDFC First Bank (auto-debit)'],[/courseraax|^coursera/i,'Coursera'],[/bundl technolog/i,'Swiggy'],[/zomato (?:ltd|limited|pvt)|eternal (?:ltd|limited)/i,'Zomato'],[/ani technolog/i,'Ola'],[/roppen/i,'Rapido'],[/kiranakart/i,'Zepto'],[/bigtree/i,'BookMyShow'],[/cred club/i,'CRED (card bill)'],[/innovative retail|supermarket grocery supplies/i,'BigBasket'],[/grofers|blink commerce/i,'Blinkit']];
+const niceName=(m,raw)=>{for(const[r,n]of ALIAS)if(r.test(m))return n;if(raw)for(const[r,n]of ALIAS)if(r.test(raw))return n;return m.replace(/\s+(pvt|private)?\.?\s*(ltd|limited)\.?$/i,'').trim()};
 const autoCat=(m,dir)=>{const k=String(m||'').toLowerCase().trim(),lr=S&&S.rules&&S.rules[k];if(lr&&catOpts(dir).some(([c])=>c===lr))return lr;if(dir==='in'&&/salary|payroll|\bsal\b/i.test(k))return'salary';for(const[r,c]of RULES)if(r.test(m))return dir==='in'&&!['salary','refund','xfer'].includes(c)?'income':c;return dir==='in'?'income':'other'};
 const ATYPES={bank:'Bank account',card:'Credit card',cash:'Cash',wallet:'Wallet'};
 const AK={mf:['Mutual funds','#3346f0'],stock:['Stocks','#d0408a'],etf:['ETFs','#7a58d4'],epf:['EPF','#2a9a55'],nps:['NPS','#109b9b'],fd:['Fixed deposits','#b8801f'],gold:['Gold','#e0a800'],prop:['Property','#8a5a44'],other:['Other','#9a9ea8']};
@@ -504,7 +505,7 @@ function parseOne(raw,when){
   const s2=s.replace(/\S+@\S+/g,' '),bank=(BANKS.find(([r])=>new RegExp(r,'i').test(s2))||[0,''])[1],self=/\bself\b|own account/i.test(s);let cat=self?'xfer':autoCat(m,dir);if(dir==='in'&&cat==='income'&&/salary|\bsal\b|payroll/i.test(s))cat='salary';if((cat==='other'||cat==='income')&&!S.rules[m.toLowerCase()]&&(hon||personish(m,s)))cat='people';
   const bal=(s.match(/(?:avl|avbl|available|aval)\.?\s*bal(?:ance)?\.?\s*(?:is)?[:\s-]*(?:rs\.?|inr|₹)?\s*([\d,]+(?:\.\d+)?)/i)||[])[1];
   const lim=(s.match(/(?:avl|avbl|available)\.?\s*(?:lmt|limit|credit limit)\.?[:\s-]*(?:rs\.?|inr|₹)?\s*([\d,]+(?:\.\d+)?)/i)||[])[1];
-  return{d,amt,dir,m:self?'Self transfer':m||(dir==='in'?'Money received':'Payment'),cat,l4,isCard,bank,bal:bal?+bal.replace(/,/g,''):null,lim:lim?+lim.replace(/,/g,''):null,self,key:hash(s.toLowerCase())}
+  return{d,amt,dir,who:m,m:self?'Self transfer':m||(dir==='in'?'Money received':'Payment'),cat,l4,isCard,bank,bal:bal?+bal.replace(/,/g,''):null,lim:lim?+lim.replace(/,/g,''):null,self,key:hash(s.toLowerCase())}
 }
 function parseInbox(txt){
   txt=String(txt).replace(/\r\n?/g,'\n');const sep=/^\s*-{3,}\s*$/m;
@@ -527,6 +528,30 @@ function cellDate(s){let m;s=String(s||'').trim();
   if(m=s.match(/^(\d{1,2})[\/\-. ]+([A-Za-z]{3,9}|\d{1,2})[\/\-., ]+'?(\d{4}|\d{2})\b/)){const mo=isNaN(m[2])?MON.findIndex(x=>x.toLowerCase()===m[2].slice(0,3).toLowerCase()):m[2]-1;if(mo<0||mo>11)return null;return new Date(+m[3]<100?2000+ +m[3]:+m[3],mo,+m[1])}
   if(m=s.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})/)){const mo=MON.findIndex(x=>x.toLowerCase()===m[1].slice(0,3).toLowerCase());if(mo>=0)return new Date(+m[3],mo,+m[2])}
   return null}
+const bankOf=t=>(BANKS.find(([r])=>new RegExp(r,'i').test(String(t||'').replace(/\S+@\S+/g,' ')))||[0,''])[1];
+function payee(narr){let s=String(narr||'').replace(/\s+/g,' ').trim();
+  s=s.replace(/\s+\d{9,}\s+AT\s+\d+.*$/i,'').replace(/^(dep|wdl)\s+tfr\s+/i,'').replace(/^(by|to)\s+(transfer|clg|cash)[-\s:]*/i,'');
+  if(/^pos\b/i.test(s)){const m=s.match(/\d{1,2}:\d{2}(?::\d{2})?\s+(.+)$/);return m?m[1]:'Card payment'}
+  if(/ach\s*dr|achdr|\bnach\b|\becs\b/i.test(s)){const m=s.match(/([A-Za-z][A-Za-z .&]{3,})$/);return m?m[1].trim():'Auto-debit'}
+  for(let i=0;i<5;i++)s=s.replace(/^(upi|neft|imps|rtgs|ecom|ach|mb|ib|inb|mmt|bil|cms|debit|credit|cr|dr|p2[am])\b[\s\/\-:*]*/i,'');
+  const tok=s.split(/[\/*]|-(?=\S)/).map(x=>x.trim()).find(x=>x&&!/@/.test(x)&&!/^[a-z]{4}0[a-z0-9]{6}$/i.test(x)&&!/\d{5,}/.test(x)&&!/^[\d\s.:]+$/.test(x)&&!/^(upi|imps|neft|pay|payment|na|x+|\*+)$/i.test(x)&&/[a-z]{2}/i.test(x));
+  return (tok||'Transaction').replace(/\d+[a-z]*$/i,'').trim()||'Transaction'}
+function isSelf(name){const toks=String(S.name||'').toUpperCase().replace(/[^A-Z ]/g,' ').split(/\s+/).filter(w=>w.length>1);if(toks.length<2||!name)return false;
+  const t=String(name).toUpperCase().replace(/[^A-Z]/g,'');
+  for(const order of[toks,[toks[toks.length-1],...toks.slice(0,-1)]]){const f=order[0];if(!t.startsWith(f))continue;const rest=t.slice(f.length);if(rest.length<2)continue;
+    for(let i=1;i<order.length;i++){const c=order.slice(i).join('');if(c.startsWith(rest)||rest.startsWith(c))return true}}
+  return false}
+function fixedWidth(txt){
+  const L=txt.replace(/\r/g,'').split('\n').map(l=>{let o='';for(const ch of l)o+=ch==='\t'?' '.repeat(8-o.length%8):ch;return o});
+  const di=L.findIndex(l=>/^\s*-{4,}(\s+-{4,}){3,}\s*$/.test(l));if(di<0)return null;
+  const sp=[],re=/-+/g;let m;while(m=re.exec(L[di]))sp.push(m.index);
+  let hi=/date/i.test(L[di+1]||'')?di+1:di-1;if(hi<0||!/date/i.test(L[hi]||''))return null;
+  const cut=line=>sp.map((a,i)=>line.slice(a,i<sp.length-1?sp[i+1]:undefined).trim());
+  const rows=[cut(L[hi])];
+  for(let k=Math.max(di,hi)+1;k<L.length;k++){const line=L[k];if(!line.trim()||/^\s*-{4,}/.test(line))continue;if(/^\s*\*{4,}/.test(line))break;
+    const c=cut(line);if(cellDate(c[0]))rows.push(c);
+    else if(rows.length>1&&/^\s/.test(line)){const last=rows[rows.length-1];c.forEach((v,i)=>{if(v)last[i]=/[-\/@*.]$/.test(last[i])?last[i]+v:(last[i]+' '+v).trim()})}}
+  return rows.length>1?rows:null}
 function parseRows(rows){
   rows=rows.map(r=>(r||[]).map(x=>String(x??'').replace(/\s+/g,' ').trim()));const out=[];
   const amtRe=/debit|withdraw|credit|deposit|amount|^dr\.?$|^cr\.?$/i;
@@ -544,23 +569,22 @@ function parseRows(rows){
     else if(iDr>=0&&iA<0){const v=num(r[iDr]);amt=Math.abs(v);dir='out'}
     if(!amt&&iA>=0){const raw=r[iA]||'',v=num(raw),t=(iDC>=0?r[iDC]:'')+' '+raw;amt=Math.abs(v);dir=/\bdr\b|debit|^\s*d\s*$|withdraw/i.test(t)||v<0?'out':'in'}
     if(!amt||!dir)continue;
-    const narr=r[iM>=0?iM:r.length-1]||'';
-    let mm=narr.replace(/^(by|to)\s+(transfer|clg|cash)[-\s:]*/i,'').replace(/^(upi|neft|imps|rtgs|pos|ecom|ach|nach|mb|ib|inb|mmt|bil)[\/\-: ]+/i,'').replace(/^(p2[am]|cr|dr)[\/\-]/i,'').split(/\/|-(?=\S)/).map(x=>x.trim()).find(x=>x&&!/^[\d ]+$/.test(x)&&!/@|^[a-z]{4}0[a-z0-9]{6}$/i.test(x)&&!/^(upi|neft|imps|p2[am]|cr|dr)$/i.test(x))||'Transaction';
-    mm=mm.replace(/\b[A-Z]{2,}\b/g,w=>w[0]+w.slice(1).toLowerCase());const nm=niceName(mm).slice(0,32);
+    const narr=r[iM>=0?iM:r.length-1]||'',who=payee(narr);
+    const nm=niceName(who.replace(/\b[A-Z]{2,}\b/g,w=>w[0]+w.slice(1).toLowerCase()),narr).slice(0,32);
     let cc=autoCat(nm,dir);if(cc==='other'||cc==='income')cc=autoCat(narr,dir);if(dir==='in'&&/salary|\bsal\b|payroll/i.test(narr))cc='salary';if((cc==='other'||cc==='income')&&!S.rules[nm.toLowerCase()]&&personish(nm,narr))cc='people';
-    out.push({d:ymd(dt),amt,dir,m:nm,cat:cc,l4:'',stmt:true,key:hash('csv|'+ymd(dt)+'|'+amt+'|'+dir+'|'+narr.toLowerCase())})}
-  out.cols=rows[hi].filter(Boolean);return out}
+    out.push({d:ymd(dt),amt,dir,m:nm,who,cat:cc,l4:'',stmt:true,key:hash('csv|'+ymd(dt)+'|'+amt+'|'+dir+'|'+narr.toLowerCase())})}
+  out.cols=rows[hi].filter(Boolean);out.bank=bankOf(rows.slice(0,hi).map(r=>r.join(' ')).join(' '));return out}
 function parseCSV(txt){return parseRows(splitText(txt))}
 let XL=null;
 function loadXL(){if(window.XLSX)return window.XLSX;const s=document.createElement('script');s.textContent=$('#sjs').textContent;document.head.appendChild(s);return window.XLSX}
 async function readStatement(file){
   const ab=await file.arrayBuffer(),b=new Uint8Array(ab.slice(0,8)),txt=()=>new TextDecoder('utf-8').decode(ab);
   const isZip=b[0]===0x50&&b[1]===0x4B,isOle=b[0]===0xD0&&b[1]===0xCF&&b[2]===0x11&&b[3]===0xE0;
-  if(!isZip&&!isOle){const t=txt();if(/^\s*-{3,}\s*$/m.test(t))return parseInbox(t);if(!/<table/i.test(t))return parseCSV(t)}
+  if(!isZip&&!isOle){const t=txt();if(/^\s*-{3,}\s*$/m.test(t))return parseInbox(t);if(!/<table/i.test(t)){const fw=fixedWidth(t),r=fw?parseRows(fw):parseCSV(t);r.bank=r.bank||bankOf(file.name);return r}}
   const X=loadXL();if(!X)throw new Error('reader');
   const wb=isZip||isOle?X.read(ab,{type:'array',cellDates:true}):X.read(txt(),{type:'string',cellDates:true});
   let best=null;for(const n of wb.SheetNames){const rows=X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}).map(r=>r.map(v=>v instanceof Date?ymd(new Date(v.getTime()+432e5)):v));const r=parseRows(rows);if(!best||r.length>best.length||(!best.cols&&r.cols))best=r}
-  return best||Object.assign([],{cols:null})}
+  const res=best||Object.assign([],{cols:null});res.bank=res.bank||bankOf(file.name);return res}
 let PEND=[];
 function preview(list,fromSync,isStmt){
   const seen=new Set(S.seen||[]);let dups=0;
@@ -568,22 +592,24 @@ function preview(list,fromSync,isStmt){
   if(isStmt&&!list.length){openSheet('Nothing recognised',list.cols?`<p>Hisaab found the columns but no rows with a date and an amount under them.</p><p class="sm mut">Columns it found: ${esc(list.cols.join(' · '))}</p><p class="sm mut">Send just that column list (not your transactions) to whoever helps you set up Hisaab.</p>`:`<p>Hisaab couldn't find a header row with a <b>Date</b> column and <b>Debit/Credit</b> or <b>Amount</b> columns in this file.</p><p class="sm mut">If it's a PDF, download it again as Excel, CSV or text.</p>`);return}
   if(!list.length){const e=list.entries||0,mi=list.miss||[];openSheet('Nothing recognised',`<p>${fromSync?(e?`The file has ${e} message${e>1?'s':''}, but none looked like a bank transaction.`:'The file has no SMS text yet — only dates. Check the automation\'s text box has Current Date followed by Content, and wait for a real bank SMS (tapping ▶ to test adds an empty entry).'):'No bank transactions found. SMS need an amount and a word like debited, credited, spent or sent; statements need a date column.'}</p>${mi.length?`<p class="sm mut">Last one it couldn't read — send this to whoever helps you set up Hisaab:</p><pre style="white-space:pre-wrap;background:var(--sf);padding:12px;border-radius:12px;font-size:13px">${esc(mi[mi.length-1].slice(0,400))}</pre>`:''}<div class="btns"><button class="btn pri" data-act="guide">Open setup guide</button></div>`);return}
   if(!nw.length){closeSheet();S.lastSync=Date.now();save();toast(dups?`All ${dups} were already in Hisaab`:'Up to date — no new transactions');return}
-  PEND=nw;
+  PEND=nw;PEND.bank=list.bank||'';const bk=PEND.bank,match=isStmt&&bk?S.accounts.find(a=>a.name.toLowerCase().includes(bk.toLowerCase())):null;
   openSheet(`${nw.length} new transaction${nw.length>1?'s':''}`,`${S.sample?'<div class="note"><p>Sample data will be cleared first.</p></div>':''}${list.length>nw.length?`<p class="sm mut">${list.length-nw.length} already in Hisaab were skipped${dups?' (same date and amount as an existing entry)':''}.</p>`:''}
-  <label class="fl"><span>${isStmt&&!nw.some(p=>p.l4)?'Which account is this statement for?':'If an SMS doesn\'t name an account, put it in'}</span><select id="impA">${S.accounts.map(a=>opt(a.id,a.name,'')).join('')}${opt('__new','+ New account','')}</select></label>
+  ${!S.name?`<label class="fl"><span>Your name, as banks show it</span><input id="impName" placeholder="First and last name" autocomplete="name"></label><p class="xs mut" style="margin:-6px 0 12px">Used only on this phone to spot transfers between your own accounts, so they aren't counted as spending.</p>`:''}
+  <label class="fl"><span>${isStmt&&!nw.some(p=>p.l4)?'Which account is this statement for?':'If an SMS doesn\'t name an account, put it in'}</span><select id="impA">${S.accounts.map(a=>opt(a.id,a.name,match?match.id:(isStmt?'__new':''))).join('')}${opt('__new',bk?'+ New '+bk+' account':'+ New account',match?'':(isStmt?'__new':''))}</select></label>
   <div class="list">${nw.slice(0,60).map(t=>`<div class="row">${av(t.m,t.cat)}<div class="rt"><b>${esc(t.m)}</b><span>${esc(dLabel(t.d))} · ${esc(CATS[t.cat][0])}${t.l4?' · '+esc(t.bank||'A/c')+' ··'+esc(t.l4.slice(-4)):''}</span></div><div class="amt ${t.dir==='in'?'i':''}">${t.dir==='in'?'+':''}${inr(t.amt,1)}</div></div>`).join('')}</div>${nw.length>60?`<p class="mut xs">…and ${nw.length-60} more</p>`:''}
   <div class="btns"><button class="btn pri" data-act="impAll">Add ${nw.length}</button></div><p class="xs mut">You can fix any category later; Hisaab remembers it for that merchant.</p>`);
 }
 function commit(list,defId){
   if(S.sample){S=blank();defId=null}
-  if(defId==='__new'){const a={id:uid(),name:'Statement account',type:'bank',bal:0,needBal:true};S.accounts.push(a);defId=a.id}
+  if(defId==='__new'){const a={id:uid(),name:(list.bank?list.bank+' account':'Bank account'),type:'bank',bal:0,needBal:true};S.accounts.push(a);defId=a.id}
   const seen=new Set(S.seen||[]),made=[];let n=0;
   for(const p of list.filter(p=>!seen.has(p.key)).sort((a,b)=>a.d.localeCompare(b.d))){
     let a=null;if(p.l4){const l=p.l4.slice(-4);a=S.accounts.find(x=>x.last4&&(x.last4.endsWith(l)||l.endsWith(x.last4)));
       if(!a){a={id:uid(),name:(p.bank||'Bank')+(p.isCard?' card':'')+' ··'+l,type:p.isCard?'card':'bank',bal:0,last4:l,needBal:true};S.accounts.push(a);made.push(a.name)}}
     if(!a)a=acct(defId)||S.accounts[0];
+    if(!p.self&&isSelf(p.who||p.m)){p.self=true;p.m='Self transfer'}
     const t={id:uid(),d:p.d,amt:p.amt,dir:p.dir,acct:a.id,cat:p.self?'xfer':S.rules[p.m.toLowerCase()]&&catOpts(p.dir).some(([c])=>c===S.rules[p.m.toLowerCase()])?S.rules[p.m.toLowerCase()]:p.cat,m:p.m,note:'',tags:[],space:S.space,excl:!!p.self};
-    S.txns.push(t);apply(t,1);
+    if(t.cat==='xfer')t.excl=true;S.txns.push(t);apply(t,1);
     if(p.bal!=null&&a.type!=='card'){a.bal=p.bal;a.needBal=false}
     if(p.lim!=null&&a.type==='card'&&a.limit)a.bal=Math.max(0,a.limit-p.lim);
     seen.add(p.key);n++}
@@ -614,7 +640,7 @@ function guide(){openSheet('Auto-import on iPhone',`<p class="sm mut" style="mar
 function prefsSheet(){
   openSheet('Settings',`<div class="note" style="margin-top:-4px"><p><b>Private by design.</b> No sign-in, no server, no AI. Hisaab is blocked from connecting to the internet, so your money data stays in this app on this phone.</p></div>
   <p class="sm mut">${S.txns.length} transactions · ${S.lastSync?'last synced '+esc(dLabel(ymd(new Date(S.lastSync)))):'not synced yet'}</p>
-  <div class="list">${[['lock',lockCfg()?'Face ID lock: on':'Face ID lock: off'],['report','Monthly report'],['guide','Set up iPhone auto-import'],['imp','Paste SMS or import a statement'],['csv','Export transactions (CSV)'],['backupFile','Save a backup file'],['restore','Restore from a backup'],['space','Manage spaces'],['sample','Load sample data'],['erase','Erase everything']].map(([k,l])=>`<button class="row" data-act="${k}" style="${k==='erase'?'color:var(--out)':''}"><div class="rt"><b>${l}</b></div><span class="mut">›</span></button>`).join('')}</div>
+  <div class="list">${[['myname',S.name?'Your name: '+S.name:'Your name: not set'],['lock',lockCfg()?'Face ID lock: on':'Face ID lock: off'],['report','Monthly report'],['guide','Set up iPhone auto-import'],['imp','Paste SMS or import a statement'],['csv','Export transactions (CSV)'],['backupFile','Save a backup file'],['restore','Restore from a backup'],['space','Manage spaces'],['sample','Load sample data'],['erase','Erase everything']].map(([k,l])=>`<button class="row" data-act="${k}" style="${k==='erase'?'color:var(--out)':''}"><div class="rt"><b>${l}</b></div><span class="mut">›</span></button>`).join('')}</div>
   <p class="mut xs" style="margin-top:16px">${S.lastBackup?'Last backup: '+esc(dLabel(ymd(new Date(S.lastBackup))))+'. ':''}Save a backup file now and then and keep it in Files. If you remove Hisaab from your Home Screen or clear Safari's website data, the data on this phone goes with it.</p>`);
 }
 const csvOf=()=>['Date,Type,Amount,Merchant,Category,Account,Note,Tags,Excluded,Space',...S.txns.map(t=>[t.d,t.dir==='in'?'Credit':'Debit',t.amt,t.m,CATS[t.cat]?.[0],acct(t.acct)?.name||'',t.note,(t.tags||[]).join(' '),t.excl?'yes':'',S.spaces.find(s=>s.id===t.space)?.name||''].map(v=>/[",\n]/.test(String(v??''))?'"'+String(v).replace(/"/g,'""')+'"':v??'').join(','))].join('\n');
@@ -709,7 +735,8 @@ const ACT={
   score:()=>form('Credit score',[{k:'v',l:'CIBIL score (300–900)',t:'number',v:S.score?.v,req:1},{k:'d',l:'Checked on',t:'date',v:S.score?.d||TODAY()}],o=>{if(!(o.v>=300&&o.v<=900)){toast('Score is between 300 and 900');return false}S.score={v:Math.round(o.v),d:o.d||TODAY()}}),
   spaces:spacesSheet,space:spacesSheet,setSpace:id=>{S.space=id;save();closeSheet();render();toast('Switched to '+byId(S.spaces,id).name)},editSpace:id=>spaceForm(id?byId(S.spaces,id):null),
   prefs:prefsSheet,imp:importSheet,
-  impAll:()=>{const r=commit(PEND,$('#impA')?.value);PEND=[];closeSheet();if(!S.firstTx)S.firstTx=Date.now();save();render();toast(`Added ${r.n} transaction${r.n===1?'':'s'}`+(r.made.length?` and ${r.made.length} new account${r.made.length>1?'s':''}`:''));if(S.accounts.some(a=>a.needBal))setTimeout(balSheet,350)},
+  impAll:()=>{const nmI=$('#impName');if(nmI&&nmI.value.trim())S.name=nmI.value.trim();const r=commit(PEND,$('#impA')?.value);PEND=[];closeSheet();if(!S.firstTx)S.firstTx=Date.now();save();render();toast(`Added ${r.n} transaction${r.n===1?'':'s'}`+(r.made.length?` and ${r.made.length} new account${r.made.length>1?'s':''}`:''));if(S.accounts.some(a=>a.needBal))setTimeout(balSheet,350)},
+  myname:()=>form('Your name',[{k:'name',l:'Your name, as banks show it',v:S.name||'',p:'First and last name'}],o=>{S.name=o.name;let n=0;for(const t of S.txns)if(t.cat!=='xfer'&&isSelf(t.m)){t.cat='xfer';t.excl=true;t.m='Self transfer';n++}if(n)toast(n+' transfers between your own accounts found')},null,'<p class="sm mut" style="margin-top:-6px">Hisaab uses it only on this phone, to spot money moved between your own accounts so it isn\'t counted as spending or income.</p>'),
   bal:()=>balSheet(),report:()=>report(YM()),rmPrev:()=>report(shiftM(RM,-1)),rmNext:()=>report(shiftM(RM,1)),snooze:()=>{S.backupSnooze=Date.now();save();rHome()},lock:()=>lockSheet(),
   sync:()=>{const i=$('#inboxF');i.value='';i.click()},guide:guide,
   starter:()=>saveFile('hisaab-inbox.txt','Hisaab inbox. Your Shortcuts automation adds bank SMS below this line.\n'),
