@@ -457,7 +457,7 @@ function parseOne(raw,when){
     :[new RegExp('\\b(?:from|by)\\s+(?:vpa\\s+)?'+NAME+STOP,'i'),new RegExp("info[-:\\s]+(?:upi|imps|neft|rtgs)?\\/?(?:p2[am]\\/)?(?:\\w+\\/)?([a-z][\\w .&'-]{1,30}?)(?=\\/|\\s+(?:avl|bal|not|ref)\\b|[.,;]|$)",'i')];
   let m='';const bad=/bank|a\/?c\b|\bac\b|acct|account|card|^x+\d|\*\d|^\d|^your|^you\b|^rs\b|^inr\b|^date\b|^the\b/i;out:for(const p of pats){for(const x of s.matchAll(new RegExp(p.source,'gi')))if(!bad.test(x[1])){m=x[1];break out}}
   m=m.replace(/@[\w.-]+$/,'').replace(/[._]+/g,' ').replace(/\s+/g,' ').trim().slice(0,32);
-  if(m&&(m===m.toUpperCase()||m===m.toLowerCase()))m=m.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+  m=m.replace(/^(?:mr|mrs|ms|miss|dr|shri|smt)\.?\s+/i,'');if(m===m.toLowerCase())m=m.replace(/\b\w/g,c=>c.toUpperCase());m=m.replace(/\b[A-Z]{2,}\b/g,w=>w.length<=4&&/^(UPI|ATM|EMI|LIC|SBI|HDFC|BSES|IRCTC|KFC)$/.test(w)?w:w[0]+w.slice(1).toLowerCase());
   const dt=when||smsDate(s),d=dt&&!isNaN(dt)&&ymd(dt)<=TODAY()?ymd(dt):TODAY();
   const l4=(s.match(/(?:a\/?c|\bac\b|acct|account|card)(?:\s*no\.?)?[\s:]*(?:ending\s*(?:with|in)?\s*)?[x*]*\s*(\d{3,6})\b/i)||[])[1]||'';
   const isCard=/credit card/i.test(s)||/\bcard\b/i.test(s)&&!/debit card|atm/i.test(s)&&!/a\/?c|\bac\b|acct|account/i.test(s);
@@ -469,10 +469,13 @@ function parseOne(raw,when){
 function parseInbox(txt){
   txt=String(txt).replace(/\r\n?/g,'\n');const sep=/^\s*-{3,}\s*$/m;
   const chunks=sep.test(txt)?txt.split(/^\s*-{3,}\s*$/m):txt.split(/\n\s*\n/).length>1?txt.split(/\n\s*\n/):txt.split('\n');const out=[];
-  for(let c of chunks){c=c.trim();if(!c)continue;let when=null;const nl=c.indexOf('\n'),first=(nl<0?c:c.slice(0,nl)).trim();
-    if(nl>0&&/^\d{4}-\d{2}-\d{2}/.test(first)){const t=new Date(first.replace(' ','T'));if(!isNaN(t)){when=t;c=c.slice(nl+1)}}
-    const p=parseOne(c,when);if(p)out.push(p)}
-  return out}
+  const miss=[];let entries=0;
+  for(let c of chunks){c=c.trim();if(!c)continue;let when=null;
+    const ts=c.match(/^(\d{4}-\d{2}-\d{2}[T ]\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)\s*/);
+    if(ts){const t=new Date(ts[1].replace(' ','T'));if(!isNaN(t))when=t;c=c.slice(ts[0].length).trim()}
+    if(!c||/^hisaab inbox/i.test(c))continue;entries++;
+    const p=parseOne(c,when);if(p)out.push(p);else miss.push(c)}
+  out.entries=entries;out.miss=miss;return out}
 function parseCSV(txt){
   const rows=[];let row=[],c='',q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];if(q){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){row.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&txt[i+1]==='\n')i++;row.push(c);rows.push(row);row=[];c=''}else c+=ch}if(c||row.length){row.push(c);rows.push(row)}
   const hi=rows.findIndex(r=>r.some(x=>/date/i.test(x)));if(hi<0)return[];const H=rows[hi].map(x=>x.toLowerCase().trim()),f=re=>H.findIndex(h=>re.test(h));
@@ -487,7 +490,7 @@ function parseCSV(txt){
 let PEND=[];
 function preview(list,fromSync){
   const seen=new Set(S.seen||[]),nw=list.filter(p=>!seen.has(p.key));
-  if(!list.length){openSheet('Nothing recognised',`<p>No bank transactions were found${fromSync?' in that file. Check your Shortcut automation is adding messages to it (see Set up auto-import).':'. SMS need an amount and a word like debited, credited, spent or sent; statements need a date column.'}</p><div class="btns"><button class="btn pri" data-act="guide">Open setup guide</button></div>`);return}
+  if(!list.length){const e=list.entries||0,mi=list.miss||[];openSheet('Nothing recognised',`<p>${fromSync?(e?`The file has ${e} message${e>1?'s':''}, but none looked like a bank transaction.`:'The file has no SMS text yet — only dates. Check the automation\'s text box has Current Date followed by Content, and wait for a real bank SMS (tapping ▶ to test adds an empty entry).'):'No bank transactions found. SMS need an amount and a word like debited, credited, spent or sent; statements need a date column.'}</p>${mi.length?`<p class="sm mut">Last one it couldn't read — send this to whoever helps you set up Hisaab:</p><pre style="white-space:pre-wrap;background:var(--sf);padding:12px;border-radius:12px;font-size:13px">${esc(mi[mi.length-1].slice(0,400))}</pre>`:''}<div class="btns"><button class="btn pri" data-act="guide">Open setup guide</button></div>`);return}
   if(!nw.length){closeSheet();S.lastSync=Date.now();save();toast('Up to date — no new transactions');return}
   PEND=nw;
   openSheet(`${nw.length} new transaction${nw.length>1?'s':''}`,`${S.sample?'<div class="note"><p>Sample data will be cleared first.</p></div>':''}${list.length>nw.length?`<p class="sm mut">${list.length-nw.length} already added before were skipped.</p>`:''}
