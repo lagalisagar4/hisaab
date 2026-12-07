@@ -666,6 +666,19 @@ function spaceForm(s){const isNew=!s;s=s||{name:'',members:''};
   form(isNew?'New space':'Edit space',[{k:'name',l:'Name',v:s.name,req:1,p:'Family, Flat 302, Parents'},{k:'members',l:'People in it',v:s.members,p:'Names, for your reference'}],
     o=>{Object.assign(s,o);if(isNew){s.id=uid();S.spaces.push(s);S.space=s.id}},isNew||s.id==='me'?null:()=>{S.txns.forEach(t=>{if(t.space===s.id)t.space='me'});S.bills.forEach(b=>{if(b.space===s.id)b.space='me'});S.spaces.splice(S.spaces.indexOf(s),1);S.space='me';toast('Space removed — its transactions moved to Personal')})}
 
+/* friends: old balances + lent/borrowed history */
+const oKey=n=>Object.keys(S.lendOpen||{}).find(x=>x.toLowerCase()===String(n).trim().toLowerCase());
+function oldBal(n){const k=n?oKey(n):null,v=k?S.lendOpen[k]:null,names=[...new Set(S.txns.filter(t=>['people','lend'].includes(t.cat)).map(t=>String(t.m).trim()))].sort();
+  form(k?'Old balance · '+k:'Old balance with a friend',[{k:'name',l:'Friend\'s name (as it appears in Hisaab)',v:k||n||'',req:1,p:names[0]||'Name'},{k:'amt',l:'Amount (₹)',t:'number',v:v!=null?Math.abs(v):null,req:1,pair:{k:'way',l:'Who owes whom',t:'select',o:[['owesme','They owe me'],['iowe','I owe them']],v:v!=null&&v<0?'iowe':'owesme'}}],
+    o=>{if(!(o.amt>0)){toast('Enter an amount above zero');return false}S.lendOpen=S.lendOpen||{};if(k&&k.toLowerCase()!==o.name.toLowerCase())delete S.lendOpen[k];const nk=oKey(o.name)||o.name;S.lendOpen[nk]=o.way==='owesme'?o.amt:-o.amt;toast('Old balance saved')},
+    k?()=>{delete S.lendOpen[k];toast('Old balance deleted',()=>{S.lendOpen[k]=v;save();render()})}:null,
+    `<p class="sm mut" style="margin-top:-6px">For money owed from before you started Hisaab. It doesn't change your Net or bank balance — it's the starting point that later repayments are matched against.</p>${!k&&names.length?`<p class="xs mut">People in your transactions: ${esc(names.slice(0,12).join(', '))}</p>`:''}`)}
+function friendSheet(n){const k=oKey(n),v=k?S.lendOpen[k]:0,tx=S.txns.filter(t=>t.cat==='lend'&&String(t.m).trim().toLowerCase()===String(n).trim().toLowerCase()),bal=(lends().find(x=>x[0].toLowerCase()===String(n).trim().toLowerCase())||[0,0])[1];
+  openSheet(n,`<div class="card" style="margin:-6px 0 12px"><div class="mut sm">${bal>0?'Owes you':bal<0?'You owe':'Settled'}</div><div class="big ${bal>0?'i':bal<0?'o':''}" style="font-size:36px">${inr(Math.abs(bal),1)}</div></div>
+  <div class="ch"><h2>Old balance</h2></div>${k?`<div class="row"><div class="rt"><b>${inr(Math.abs(v),1)}</b><span>${v>0?'They owed you':'You owed them'} before Hisaab</span></div><button class="pill" data-act="lendOld" data-id="${esc(n)}">Edit</button><button class="pill" data-act="oldDel" data-id="${esc(n)}" style="color:var(--out)">Delete</button></div>`:`<div class="row"><div class="rt"><span>None</span></div><button class="pill" data-act="lendOld" data-id="${esc(n)}">Add</button></div>`}
+  <div class="ch" style="margin-top:12px"><h2>Lent / borrowed payments</h2></div><div class="list">${tx.length?tx.map(txRow).join(''):'<div class="empty">None yet.</div>'}</div>
+  <p class="xs mut">Tap a payment to change its category or delete it. A payment that isn't lending (a gift, a bill split) should go back to People.</p>`)}
+
 /* opening balances */
 function balSheet(){const ac=S.accounts.filter(a=>a.needBal);if(!ac.length)return;
   form('Set current balances',ac.map(a=>({k:'b'+a.id,l:a.name+(a.type==='card'?' · owed now (₹)':' · balance now (₹)'),t:'number',v:'',p:'As shown in your bank app'})),
@@ -751,11 +764,9 @@ const ACT={
   prefs:prefsSheet,imp:importSheet,
   impAll:()=>{const nmI=$('#impName');if(nmI&&nmI.value.trim())S.name=nmI.value.trim();const r=commit(PEND,$('#impA')?.value);PEND=[];closeSheet();if(!S.firstTx)S.firstTx=Date.now();save();render();toast(`Added ${r.n} transaction${r.n===1?'':'s'}`+(r.made.length?` and ${r.made.length} new account${r.made.length>1?'s':''}`:'')+(r.dups?` · ${r.dups} already there`:'')+(r.recon?(r.recon.diff===null||Math.abs(r.recon.diff)<0.01?` · ${r.recon.name} balance matches the bank`:` · ${r.recon.name} balance corrected by ${inr(Math.abs(r.recon.diff),1)} to match the bank`):''));if(S.accounts.some(a=>a.needBal))setTimeout(balSheet,350)},
   myname:()=>form('Your name',[{k:'name',l:'Your name, as banks show it',v:S.name||'',p:'First and last name'}],o=>{S.name=o.name;let n=0;for(const t of S.txns)if(t.cat!=='xfer'&&isSelf(t.m)){t.cat='xfer';t.excl=true;t.m='Self transfer';n++}if(n)toast(n+' transfers between your own accounts found')},null,'<p class="sm mut" style="margin-top:-6px">Hisaab uses it only on this phone, to spot money moved between your own accounts so it isn\'t counted as spending or income.</p>'),
-  lendOld:()=>{const names=[...new Set(S.txns.filter(t=>['people','lend'].includes(t.cat)).map(t=>String(t.m).trim()))].sort();
-    form('Old balance with a friend',[{k:'name',l:'Friend\'s name (as it appears in Hisaab)',v:'',req:1,p:names[0]||'Name'},{k:'amt',l:'Amount (₹)',t:'number',req:1,pair:{k:'way',l:'Who owes whom',t:'select',o:[['owesme','They owe me'],['iowe','I owe them']],v:'owesme'}}],
-      o=>{if(!(o.amt>0)){toast('Enter an amount above zero');return false}S.lendOpen=S.lendOpen||{};const k=Object.keys(S.lendOpen).find(x=>x.toLowerCase()===o.name.toLowerCase())||o.name;S.lendOpen[k]=o.way==='owesme'?o.amt:-o.amt;toast('Saved — now mark their payments as Lent / borrowed')},null,
-      `<p class="sm mut" style="margin-top:-6px">For money owed from before you started Hisaab. It doesn't change your Net or bank balance — it's only the starting point, so later repayments are matched against it.</p>${names.length?`<p class="xs mut">People in your transactions: ${esc(names.slice(0,12).join(', '))}</p>`:''}`)},
-  lendGo:n=>{AF={q:n,dir:'all',cat:'lend',acct:'all',mon:'all'};$('#q').value=n;go('activity')},
+  lendOld:n=>oldBal(n||''),
+  lendGo:n=>friendSheet(n),
+  oldDel:n=>{const k=Object.keys(S.lendOpen||{}).find(x=>x.toLowerCase()===String(n).toLowerCase());if(!k)return;const v=S.lendOpen[k];delete S.lendOpen[k];save();render();toast('Old balance deleted',()=>{S.lendOpen[k]=v;save();render()});friendSheet(n)},
   bal:()=>balSheet(),report:()=>report(YM()),rmPrev:()=>report(shiftM(RM,-1)),rmNext:()=>report(shiftM(RM,1)),snooze:()=>{S.backupSnooze=Date.now();save();rHome()},lock:()=>lockSheet(),
   sync:()=>{const i=$('#inboxF');i.value='';i.click()},guide:guide,
   starter:()=>saveFile('hisaab-inbox.txt','Hisaab inbox. Your Shortcuts automation adds bank SMS below this line.\n'),
